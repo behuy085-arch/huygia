@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sống sót 30 ngày: đời sinh viên</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#172a3a;--glass:#ffffff8c;--edge:#ffffffb0;--bg:#cfe4ee;--hot:#ffc94a;--a:#35b9a6;--b:#ff8a70}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--ink:#edf4ff;--glass:#ffffff14;--edge:#ffffff2e;--bg:#141b38}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Be Vietnam Pro",system-ui,sans-serif;color:var(--ink);min-height:100vh;background:radial-gradient(circle at 10% 15%,#35b9a677,transparent 40%),radial-gradient(circle at 90% 30%,#ff8a7066,transparent 40%),radial-gradient(circle at 50% 100%,#ffc94a55,transparent 45%),var(--bg);background-attachment:fixed}
+main{max-width:720px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 12px calc(96px + env(safe-area-inset-bottom))}
+.g{background:var(--glass);border:1px solid var(--edge);border-radius:20px;padding:14px;margin-bottom:12px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+h1{font-size:1.7rem;margin-bottom:12px}h2{font-size:1.05rem;margin:4px 0 10px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--glass);border:1px solid var(--edge);border-radius:14px;padding:10px 12px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.on,.main{background:var(--hot);color:#172a3a;font-weight:600}
+input{width:100%;padding:12px;border-radius:14px;border:1px solid var(--edge);background:var(--glass)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:8px 0}
+.grid button{text-align:left}small{display:block;opacity:.8;font-size:.78rem;font-weight:400}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.bar{height:8px;border-radius:9px;background:#8883;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--a);transition:width .3s}.bar i.low{background:var(--b)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.85rem}
+.days{display:grid;grid-template-columns:repeat(15,1fr);gap:3px;margin-top:10px}.days i{height:6px;border-radius:4px;background:#8884}.days i.p{background:var(--a)}.days i.c{background:var(--hot)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));margin:0;border-radius:20px 20px 0 0}
+nav button{flex:1;max-width:170px;font-size:.75rem;padding:8px 2px}
+.warn{background:#e5484d;color:#fff;font-weight:600;animation:w 1s infinite alternate}@keyframes w{to{opacity:.7}}@media(prefers-reduced-motion:reduce){.warn{animation:none}}
+#modal{position:fixed;inset:0;background:#0007;display:none;place-items:center;padding:16px;z-index:9}
+#modal .g{width:100%;max-width:420px;background:var(--bg);max-height:90vh;overflow:auto}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="modal"><div class="g" role="dialog" aria-modal="true" id="box"></div></div>
+<script>
+const KEY='sv30';
+const SCH={eco:['Kinh tế – Quốc tế','Việc thêm lương khá, hay tốn tiền giao lưu và chạy deadline',.055,'Telesales, chạy sự kiện',180000],
+tech:['Kỹ thuật – Công nghệ','Học nặng, có job sửa máy và IT',.045,'Sửa máy, IT freelance',230000],
+edu:['Sư phạm – Xã hội','Học nhẹ nhàng, gia sư lương cao',.07,'Trợ giảng trung tâm',150000]};
+const HOME={ktx:['Ký túc xá','Rẻ, an toàn, có giới nghiêm, đôi khi ồn',[['KTX',300000],['Điện nước',100000],['Mạng',50000]]],
+tro:['Phòng trọ','Tự do, làm được ca khuya, nghỉ ngơi sướng hơn, tiền nhà căng',[['Tiền trọ',1400000],['Điện nước',300000],['Mạng',100000]]]};
+let S=null,tab=0,sound=true,pick={a:'🧑‍🎓',s:'eco',h:'ktx',n:''},wipe=false,ac;
+const $=id=>document.getElementById(id),cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const vnd=n=>Math.round(n).toLocaleString('vi-VN')+'đ';
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const fix=()=>{if(S){S.meals=S.meals||[false,false,false];S.inv=S.inv||{};if(S.f==null)S.f=40}};
+try{S=JSON.parse(localStorage.getItem(KEY));fix();sound=localStorage.getItem(KEY+'s')!=='0'}catch(e){}
+function beep(f=520){if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.08,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.2);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.2)}catch(e){}}
+
+// Sự kiện: [tiêu đề, [lựa chọn, kết quả, thay đổi], ...]
+const EV=[
+['🍲 Hội bạn rủ đi ăn lẩu',['Đi luôn, sống được mấy đâu!','No nê, ví khóc.',{m:-150000,s:18,h:4}],['Kêu đau bụng','Nằm nhà xem story tụi nó.',{s:-8}]],
+['💌 Thiệp cưới của bạn cấp 3',['Đi và mừng 500k','Được khen sống tình cảm.',{m:-500000,s:12}],['Gửi phong bì 200k','Người vắng, lòng có.',{m:-200000}],['Seen không rep','Bị nhắc tên ở họp lớp.',{s:-12}]],
+['🛵 Xe thủng lốp giữa đường',['Vá xe','Chú sửa xe bảo thay luôn săm.',{m:-80000}],['Dắt bộ về','Tiết kiệm, nhưng chân không còn là của mình.',{h:-6,e:-25}]],
+['🛒 Flash sale Shopee lúc 0 giờ',['Chốt đơn!','Mua được cái máy làm sữa hạt không bao giờ dùng.',{m:-250000,s:15,shop:1}],['Xoá app','Một chiến thắng vĩ đại của ý chí.',{s:-5,g:.02}]],
+['💻 Laptop hỏng giữa mùa deadline',['Mang ra tiệm','Máy sống lại, ví thì không.',{m:-400000}],['Tự mày mò sửa','Thức trắng nhưng học được nghề.',{e:-30,s:-10,g:.04}],['Mượn máy bạn','Nộp muộn, bị trừ điểm.',{g:-.08}]],
+['🎓 Săn được học bổng nhỏ',['Nhận và cất tiết kiệm','Giàu đột xuất!',{m:500000,s:15}],['Khao cả phòng','Cả phòng gọi bạn là đại ca.',{m:300000,s:25}]],
+['🌧️ Mưa ngập đường',['Lội đi học','Ướt như chuột, nhưng không sót bài.',{h:-10,g:.05}],['Đắp chăn ở nhà','Ngủ quá ngon.',{e:20,s:8,g:-.03}]],
+['📞 Mẹ gọi hỏi thăm',['Kể thật là hết tiền','Mẹ mắng rồi vẫn chuyển khoản.',{m:200000,tl:-5}],['Con vẫn ổn ạ','Trưởng thành là biết nói dối mẹ.',{s:5,tl:3}]]];
+const EXTRA={ban:['🤙 Huy rủ đi ăn',['Đi thôi, Huy bao','Được bữa no miễn phí.',{f:8,s:10,h:4,e:8,eat:1}],['Để hôm khác','Huy hơi dỗi.',{f:-8}]],
+kem:['📒 Huy rủ ôn bài chung',['Ôn luôn','Hiểu ra cả chương.',{f:6,g:.08,e:-12}],['Lười lắm','Huy ôn một mình.',{f:-5}]],
+eco:['🔥 Deadline nhóm, cả nhóm mất tích',['Gánh team','Điểm cao, người như cái xác.',{g:.1,e:-30,h:-8}],['Mua cà phê rủ cả nhóm họp','Tốn tiền nhưng ai cũng chịu làm.',{m:-120000,g:.05,s:5}]],
+ktx:['📢 Phòng bên karaoke lúc nửa đêm',['Nhét tai nghe cố ngủ','Mơ thấy mình đi hát.',{s:-10,e:-10}],['Sang hát cùng','Vui, mai tính.',{s:8,e:-20}]]};
+
+const J=[['🍜 Phục vụ quán ăn',100000,30,8,[0,1,2]],['📖 Gia sư',150000,20,6,[1,2],2],['🛵 Chạy shipper',130000,35,5,[0,1,2]],['major',0,25,8,[0,1],2.2],['🌙 Cửa hàng tiện lợi ca khuya',220000,40,12,[2],0,'tro']];
+function job(i){let [n,p,e,s,t,g,h]=J[i];if(n=='major'){n='💼 '+SCH[S.s][3];p=SCH[S.s][4]}if(i==1&&S.s=='edu')p=200000;
+let why=h&&S.h!=h?'KTX có giới nghiêm':!t.includes(S.t)?'Không có ca buổi này':g&&S.g<g?'Cần GPA từ '+g:S.e<e?'Không đủ thể lực':S.hp<15?'Đang quá yếu':'';if(i==2&&S.inv.xe)p+=40000;return{n,p,e,s,why}}
+
+function apply(o){S.m+=o.m||0;S.hp=cl(S.hp+(o.h||0),0,100);S.md=cl(S.md+(o.s||0),0,100);S.g=cl(S.g+(o.g||0),0,4);S.e=cl(S.e+(o.e||0),0,100);S.tl=cl(S.tl+(o.tl||0),0,100);S.shop+=o.shop||0;S.f=cl(S.f+(o.f||0),0,100);if(o.eat)S.meals[S.t]=true}
+const log=t=>{S.log.unshift(`Ngày ${S.d}: ${t}`);S.log.length=Math.min(S.log.length,8)};
+
+function start(){const n=$('name').value.trim()||'Tân sinh viên';
+S={n,a:pick.a,s:pick.s,h:pick.h,m:3000000,d:1,t:0,hp:80,md:70,g:2,e:90,tl:100,meals:[false,false,false],inv:{},f:40,noodle:0,noodles:0,shop:0,earn:0,month:1,ev:null,ph:'play',log:[]};
+tab=0;log('Nhận 3.000.000đ trợ cấp. Chiến thôi!');beep(700);render()}
+
+function next(){if(!S.meals[S.t]){apply({h:-3,e:-6});S.noodle=0;log(`Bỏ bữa ${SL[S.t].toLowerCase()}, người lả đi.`)}
+if(++S.t<3)return;
+S.t=0;
+apply({e:S.h=='tro'?45:40,g:-.008,h:S.e<10?-5:0});S.meals=[false,false,false];
+if(S.hp<=0){apply({m:-300000,h:45,g:-.1});log('Nhập viện! Tốn 300.000đ viện phí.')}
+if(S.md<=0){apply({s:35,g:-.1});log('Chán quá, bỏ học một tuần tinh thần.')}
+if(S.d>=30){S.ph='exam';return}
+S.d++;
+if(Math.random()<.4){const pool=EV.map((_,i)=>i);if(S.s=='eco')pool.push('eco','eco');if(S.h=='ktx')pool.push('ktx','ktx');if(S.f>=30)pool.push('ban','ban','kem');S.ev=pool[Math.random()*pool.length|0];if(S.ev===2&&S.inv.xe&&Math.random()<.7)S.ev=null}}
+
+function act(k,i){if(S.ph!='play'||S.ev!=null)return;const low=S.md<20?.5:1;
+if(k=='job'){const j=job(i);if(j.why)return;apply({m:j.p,e:-j.e,s:-j.s,h:-4});S.earn+=j.p;log(`${j.n}: +${vnd(j.p)}`);
+if(i==2&&Math.random()<(S.inv.xe?.05:.15)){S.ev=2}next()}
+if(k=='study'){const c=i?15:25;if(S.e<c)return;const up=SCH[S.s][2]*(i?.7:1)*low;apply({g:up,e:-c,h:-2,s:i?-3:-5});log(`${i?'Tự học':'Lên giảng đường'}: GPA +${up.toFixed(2)}`);next()}
+if(k=='rest'){const r=REST[i];if(S.m<r[2])return;const o={...r[3],m:-r[2]};if(S.h=='tro'){o.s=(o.s||0)+5}else if(Math.random()<.2){o.s=(o.s||0)-(S.inv.tai?3:10);log('Bạn cùng phòng ồn quá, nghỉ không trọn.')}apply(o);log(r[0]);next()}
+if(k=='eat'){const f=MEALS[S.t][i],c=price(f);if(S.meals[S.t]||S.m<c||(f[4]=='c'&&S.e<6))return;S.meals[S.t]=true;apply({...f[2],m:-c});log(`${f[0]} (${SL[S.t].toLowerCase()})`);
+if(f[4]=='n'){S.noodles++;if(++S.noodle>=3){apply({h:-12,s:-5});S.noodle=0;log('Mì 3 bữa liền, đau bụng quá!')}}else S.noodle=0}
+if(k=='friend'){if(i==0){if(S.m<30000)return;apply({m:-30000,f:10,s:12});log('Trà đá tâm sự với Huy.')}else{if(S.f<40||S.e<15)return;apply({g:.07,e:-15,f:3});log('Huy kèm bài: GPA +0.07')}next()}
+if(k=='buy'){const it=SHOP[i];if(S.inv[i]||S.m<it[1])return;S.inv[i]=1;apply({m:-it[1]});log('Mua '+it[0])}
+beep(k=='job'?780:520);render()}
+const SL=['Sáng','Trưa','Tối'];
+const F={mi:['🍜 Mì tôm',7000,{h:-3,e:6},'Rẻ, ăn 3 bữa liền là đau bụng','n'],com:['🍚 Cơm bình dân',35000,{h:5,e:12},'Chắc bụng'],nau:['🍳 Tự nấu ăn',20000,{h:8,s:3,e:-6},'Bổ, tốn chút thể lực','c']};
+const MEALS=[[['🥖 Bánh mì / Xôi',12000,{h:3,e:10},'Gọn lẹ'],['🥤 Mì ly nhanh',8000,{h:-2,e:6},'Tính là mì tôm','n'],['🍲 Phở / Bún sáng',30000,{h:6,s:5,e:14},'Ấm bụng']],
+[F.com,F.nau,F.mi,['🛵 Đặt đồ ăn ship',55000,{h:4,s:8,e:12},'Khỏi phải ra nắng']],
+[F.nau,F.com,F.mi,['🧋 Ăn vặt / Lẩu / Trà sữa',95000,{h:2,s:18,e:10},'Hồi tâm trạng']]];
+const SHOP={noi:['🍚 Nồi cơm điện',350000,'Tự nấu chỉ còn 14.000đ'],tai:['🎧 Tai nghe chống ồn',300000,'KTX ồn đỡ tụt tâm trạng'],xe:['🏍️ Xe máy cũ',1500000,'Ship thêm 40.000đ mỗi ca, ít thủng lốp']};
+const price=f=>f[4]=='c'&&S.inv.noi?14000:f[1];
+const friend=()=>S.h=='ktx'?'Huy (bạn cùng phòng)':'Huy (bạn thân)';
+const REST=[['😴 Ngủ bù',0,0,{e:45,h:8,s:3}],['🚶 Đi dạo hồ',0,10000,{s:12,h:5,e:5}],['🎮 Chơi game',0,20000,{s:20,e:-5,h:-2}]].map(r=>[r[0],r[1],r[2],r[3]]);
+
+function choose(c){const e=S.ev,ev=typeof e=='number'?EV[e]:EXTRA[e],o=ev[c+1],fx={...o[2]};if(e=='ktx'&&S.inv.tai&&fx.s<0)fx.s/=2;apply(fx);log(o[1]);S.ev=null;beep(o[2].m<0?260:880);render()}
+function pay(by){const total=HOME[S.h][2].reduce((a,x)=>a+x[1],0);
+if(S.m<total&&by=='tu')return;if(by=='than'&&S.f<50)return;S.m-=total;if(S.m<0){S.borrowed=true;apply({tl:by=='bm'?-30:by=='than'?-8:-20,s:by=='bm'?-5:by=='than'?-3:-10,f:by=='than'?-10:0});S.debt=(S.debt||0)+(by=='bm'?0:-S.m);S.m=0}S.ph='end';beep(900);render()}
+const odds=()=>cl((S.g-1)/2.4+(S.f>=60?.05:0),.1,.98);
+function exam(k){let p=odds();if(k)p=cl(p+(Math.random()<.5?.3:-.25),0,1);S.pass=Math.random()<p;S.retake=S.pass?0:600000;apply({s:S.pass?10:-20});S.ph='bill';beep(S.pass?900:200);render()}
+function month(){const d=Math.min(S.debt||0,3000000),r=S.retake||0;S.debt=(S.debt||0)-d;Object.assign(S,{m:S.m+3000000-d-(S.retake||0),d:1,t:0,ph:'play',earn:0,noodles:0,noodle:0,shop:0,retake:0,borrowed:false,meals:[false,false,false],month:S.month+1,log:[]});log('Trợ cấp tháng mới đã về'+(d?', trả nợ '+vnd(d):'')+(r?', đóng học lại '+vnd(r):''));tab=0;render()}
+
+function titles(){const r=[];if(S.g>=3.5&&S.earn>=1500000)r.push('🏆 Thủ khoa cày thêm');if(S.g>=3.5&&S.hp>=60)r.push('🌟 Con nhà người ta');if(S.m>=1500000)r.push('🐷 Chúa tể tiết kiệm');if(S.noodles>=10)r.push('🍜 Chiến thần mì tôm');if(S.shop>=2)r.push('📦 Nạn nhân của Shopee');if(S.borrowed)r.push('🤝 Chuyên gia vay nóng');return r.length?r:['🎒 Sinh viên sống sót']}
+
+const btn=(t,sub,on,off,cls='')=>`<button class="${cls}" onclick="${on}" ${off?'disabled':''}>${t}<small>${sub}</small></button>`;
+const panel=(h,b)=>`<section class="g"><h2>${h}</h2>${b}</section>`;
+const grid=a=>`<div class="grid">${a.join('')}</div>`;
+const snd=()=>`<button onclick="sound=!sound;try{localStorage.setItem(KEY+'s',sound?1:0)}catch(e){};beep();render()" aria-label="Bật tắt âm thanh">${sound?'🔊':'🔇'}</button>`;
+const reset=()=>`<button onclick="if(wipe){S=null;wipe=false;try{localStorage.removeItem(KEY)}catch(e){}}else wipe=true;render()">${wipe?'Bấm lần nữa để xoá':'Chơi lại từ đầu'}</button>`;
+
+function setup(){const opt=(k,obj)=>grid(Object.entries(obj).map(([id,v])=>btn(v[0],v[1],`pick.${k}='${id}';render()`,0,pick[k]==id?'on':'')));
+return `<div class="row"><h1>Sống sót 30 ngày</h1>${snd()}</div>`+
+panel('Bạn là ai?',`<input id="name" maxlength="20" placeholder="Tên của bạn" value="${esc(pick.n)}" oninput="pick.n=this.value"><div class="row" style="margin-top:8px">${['🧑‍🎓','👩‍🎓','👨‍🎓','😎','🤓','🐱'].map(a=>`<button class="${pick.a==a?'on':''}" onclick="pick.a='${a}';render()">${a}</button>`).join('')}</div>`)+
+panel('Trường đại học',opt('s',SCH))+panel('Chỗ ở',opt('h',HOME))+`<button class="main" style="width:100%" onclick="start()">Nhập học</button>`}
+
+function render(){const m=$('modal');m.style.display='none';
+if(!S){$('app').innerHTML=setup();return}
+save();const H=HOME[S.h],slot=SL[S.t],total=H[2].reduce((a,x)=>a+x[1],0);
+const bars=[['❤️ Sức khỏe',S.hp],['😊 Tâm trạng',S.md],['📚 GPA',S.g*25,S.g.toFixed(2)],['⚡ Thể lực',S.e],['🤝 Thân với Huy',S.f]].map(([n,v,t])=>`<div><div class="row">${n}<b>${t||Math.round(v)}</b></div><div class="bar"><i class="${v<30?'low':''}" style="width:${v}%"></i></div></div>`).join('');
+let h=`<header class="g"><div class="row"><b>${S.a} ${esc(S.n)}</b><b>${vnd(S.m)}</b>${snd()}</div><small>${SCH[S.s][0]}, ${H[0]}. Tháng ${S.month}, ngày ${S.d}/30, buổi ${slot}</small><small>${SL.map((x,i)=>x+' '+(S.meals[i]?'✅':'⬜')).join(' · ')}</small><div class="days">${Array.from({length:30},(_,i)=>`<i class="${i+1<S.d?'p':i+1==S.d?'c':''}"></i>`).join('')}</div></header><section class="g stats">${bars}</section>`;
+if(S.e<25||S.hp<30)h+=`<div class="g warn" role="alert">⚠️ ${S.hp<30?'Sức khỏe yếu, coi chừng nhập viện. ':''}${S.e<25?'Sắp cạn thể lực. ':''}Hãy ăn và ngủ bù.</div>`;
+if(tab==0)h+=panel(`Buổi ${slot} làm gì?`,grid([btn('🏫 Đi học','25 thể lực, tăng nhiều GPA',"act('study',0)",S.e<25),btn('📝 Tự học','15 thể lực, tăng ít hơn',"act('study',1)",S.e<15),...REST.map((r,i)=>btn(r[0],r[2]?vnd(r[2]):'Miễn phí',`act('rest',${i})`,S.m<r[2]))]))+panel(friend(),grid([btn('🍵 Đi trà đá','30.000đ, thân hơn và vui hơn',"act('friend',0)",S.m<30000),btn('📒 Nhờ kèm bài',S.f<40?'🔒 Cần thân thiết 40':'15 thể lực, tăng GPA',"act('friend',1)",S.f<40||S.e<15)]))+panel('Nhật ký',S.log.map(x=>`<p><small>${esc(x)}</small></p>`).join(''));
+if(tab==1)h+=panel('Việc làm thêm',grid(J.map((_,i)=>{const j=job(i);return btn(j.n,`+${vnd(j.p)}, tốn ${j.e} thể lực${j.why?'. 🔒 '+j.why:''}`,`act('job',${i})`,j.why)})));
+if(tab==2)h+=panel(S.meals[S.t]?`Đã ăn bữa ${slot.toLowerCase()}`:`Bữa ${slot.toLowerCase()} ăn gì?`,grid(MEALS[S.t].map((f,i)=>btn(f[0],`${vnd(price(f))}. ${f[3]}`,`act('eat',${i})`,S.meals[S.t]||S.m<price(f)||(f[4]=='c'&&S.e<6)))))+panel('Cửa hàng đồ sinh viên',grid(Object.entries(SHOP).map(([k,v])=>btn(v[0],S.inv[k]?'✅ Đã có':`${vnd(v[1])}. ${v[2]}`,`act('buy','${k}')`,S.inv[k]||S.m<v[1]))));
+if(tab==3)h+=panel('Tình hình tháng này',`<p>Kiếm thêm: <b>${vnd(S.earn)}</b></p><p>Điểm tự lập: <b>${S.tl}</b></p><p>Nợ bạn: <b>${vnd(S.debt||0)}</b></p><p>Hoá đơn cuối tháng: <b>${vnd(total)}</b></p><br>${reset()}`);
+$('app').innerHTML=h+`<nav class="g">${['📅 Hôm nay','💼 Làm thêm','🍜 Ăn uống','📊 Tổng kết'].map((t,i)=>`<button class="${tab==i?'on':''}" onclick="tab=${i};wipe=false;render()">${t}</button>`).join('')}</nav>`;
+let box='';
+if(S.ev!=null){const ev=typeof S.ev=='number'?EV[S.ev]:EXTRA[S.ev];box=`<h2>${ev[0]}</h2>`+grid(ev.slice(1).map((c,i)=>btn(c[0],c[2].m?(c[2].m>0?'+':'')+vnd(c[2].m):'',`choose(${i})`)))}
+else if(S.ph=='exam'){box=`<h2>📝 Thi cuối kỳ</h2><p>GPA ${S.g.toFixed(2)}, cơ hội qua môn khoảng ${Math.round(odds()*100)}%. Rớt thì tháng sau đóng 600.000đ học lại.</p>`+grid([btn('Làm chắc tay','Theo đúng thực lực','exam(0)'),btn('Học tủ','50% trúng tủ, 50% lệch tủ','exam(1)')])}
+else if(S.ph=='bill'){box=`<h2>🧾 Hoá đơn cuối tháng</h2>${S.pass===false?'<p>❌ Rớt môn, tháng sau đóng 600.000đ học lại.</p>':S.pass?'<p>✅ Qua môn!</p>':''}${H[2].map(x=>`<div class="row">${x[0]}<b>${vnd(x[1])}</b></div>`).join('')}<p>Bạn còn ${vnd(S.m)}</p>`+grid(S.m>=total?[btn('Thanh toán','Tự lo được!',"pay('tu')")]:[btn('🤝 Mượn bạn','Trừ 20 điểm tự lập, trả vào tháng sau',"pay('ban')"),btn('👪 Xin bố mẹ','Trừ 30 điểm tự lập',"pay('bm')"),btn('💛 Mượn Huy',S.f<50?'🔒 Cần thân thiết 50':'Chỉ trừ 8 điểm tự lập',"pay('than')",S.f<50)])}
+else if(S.ph=='end'){box=`<h2>🎉 Tổng kết tháng ${S.month}</h2><p>Tiền dư: <b>${vnd(S.m)}</b></p><p>GPA: <b>${S.g.toFixed(2)}</b></p><p>Sức khỏe: <b>${Math.round(S.hp)}</b>, Tâm trạng: <b>${Math.round(S.md)}</b></p><p>Tự lập: <b>${S.tl}</b></p><h2 style="margin-top:12px">Danh hiệu</h2>${titles().map(t=>`<p><b>${t}</b></p>`).join('')}<br><div class="row"><button class="main" onclick="month()">Sang tháng mới</button>${reset()}</div>`}
+if(box){$('box').innerHTML=box;m.style.display='grid'}}
+render();
+</script>
+</body>
+</html>
