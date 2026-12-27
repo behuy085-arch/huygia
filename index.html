@@ -247,7 +247,7 @@ if(!window.cloud){offline();return msg('Chưa kết nối được máy chủ')}
 msg('Đang kết nối…');
 try{if(reg){if(await window.cloud.get(u))return msg('Tên này đã có người dùng');await window.cloud.register(u,pw)}else await window.cloud.login(u,pw);
 fm={u:'',p:'',msg:''};view='';render();await pull(u,!reg)}
-catch(e){const c=e.code||'';msg(c.includes('already-in-use')?'Tên này đã có người dùng':c.includes('credential')||c.includes('password')||c.includes('user-not')?'Sai tên hoặc mật khẩu':c.includes('not-allowed')||c.includes('configuration')?'Chưa bật Email/Password trong Firebase Console':'Không kết nối được, bạn vẫn chơi offline được')}}
+catch(e){const c=e.code||'';msg(c=='no-config'?'Chưa dán apiKey của dự án vào file':c.includes('already-in-use')?'Tên này đã có người dùng':c.includes('credential')||c.includes('password')||c.includes('user-not')?'Sai tên hoặc mật khẩu':c.includes('not-allowed')||c.includes('configuration')?'Chưa bật Email/Password trong Firebase Console':'Không kết nối được, bạn vẫn chơi offline được')}}
 function msg(t){fm.msg=t;const e=$('msg');if(e)e.textContent=t}
 async function logout(){if(S&&!await push())return msg('Chưa đồng bộ được nên chưa đăng xuất, thử lại khi có mạng');
 try{await window.cloud.logout()}catch(e){}user=null;ready=false;S=null;try{localStorage.removeItem(KEY)}catch(e){}view='';render()}
@@ -299,29 +299,34 @@ render();
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getDatabase, ref, get, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-const app = initializeApp({
-  apiKey: "AIzaSyAn8ltZXeDLUhz-nlnnHgOXKlZdpmfTAcY",
-  authDomain: "supersellgigi.firebaseapp.com",
-  // SỬA Ở ĐÂY nếu Realtime Database của bạn nằm ở vùng khác:
-  databaseURL: "https://supersellgigi-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "supersellgigi",
-  storageBucket: "supersellgigi.firebasestorage.app",
-  messagingSenderId: "703600049091",
-  appId: "1:703600049091:web:65daee666c4ec44c235b76",
-  measurementId: "G-PV0CDZLFVL"
-});
-const db = getDatabase(app), au = getAuth(app);
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+// DÁN CẤU HÌNH CỦA DỰ ÁN sinhvien-a253a vào đây
+// (Firebase Console > Project settings > Your apps > SDK setup and configuration)
+const firebaseConfig = {
+  apiKey: "",
+  authDomain: "sinhvien-a253a.firebaseapp.com",
+  projectId: "sinhvien-a253a",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: "",
+  // Sửa nếu Realtime Database của bạn nằm ở vùng khác
+  databaseURL: "https://sinhvien-a253a-default-rtdb.asia-southeast1.firebasedatabase.app"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+const au = firebaseConfig.apiKey ? getAuth(app) : null;
+if (au) setPersistence(au, browserLocalPersistence).catch(() => {});
+const need = () => { if (!au) throw { code: "no-config" }; };
 const mail = u => u + "@sv30.local";
 const limit = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 6000))]);
 window.cloud = {
-  get: async u => (await limit(get(ref(db, "sv_players/" + u)))).val(),
-  put: (u, data) => limit(set(ref(db, "sv_players/" + u), data)),
-  register: (u, p) => limit(createUserWithEmailAndPassword(au, mail(u), p)),
-  login: (u, p) => limit(signInWithEmailAndPassword(au, mail(u), p)),
+  get: async u => (await limit(get(ref(db, "players/" + u)))).val(),
+  put: (u, data) => limit(set(ref(db, "players/" + u), data)),
+  register: async (u, p) => (need(), limit(createUserWithEmailAndPassword(au, mail(u), p))),
+  login: async (u, p) => (need(), limit(signInWithEmailAndPassword(au, mail(u), p))),
   logout: () => signOut(au),
-  onUser: cb => onAuthStateChanged(au, x => cb(x && x.email.split("@")[0])),
-  watch: (ok, fail) => onValue(ref(db, "sv_players"), s => ok(s.val() || {}), fail)
+  onUser: cb => au && onAuthStateChanged(au, x => cb(x && x.email.split("@")[0])),
+  watch: (ok, fail) => onValue(ref(db, "players"), s => ok(s.val() || {}), fail)
 };
 window.dispatchEvent(new Event("cloud"));
 </script>
